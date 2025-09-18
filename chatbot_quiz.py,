@@ -1,0 +1,102 @@
+import streamlit as st
+
+# ==============================
+# 1. Ngân hàng câu hỏi (demo)
+# ==============================
+questions = {
+    "Unit 1 - Family Lìe": {
+        "Vocabulary": [
+            {
+                "question": "My mother always _______ dinner for the family.",
+                "options": ["does", "makes", "works", "plays"],
+                "answer": "makes"
+            },
+            {
+                "question": "My father often _______ the laundry at weekends.",
+                "options": ["does", "cooks", "makes", "reads"],
+                "answer": "does"
+            },
+            {
+                "question": "Children should help their parents with ______ chores.",
+                "options": ["household", "school", "public", "company"],
+                "answer": "household"
+            }
+        ],
+        "Grammar": [
+            {
+                "question": "Choose the correct form: She ______ to school every day.",
+                "options": ["go", "goes", "going", "gone"],
+                "answer": "goes"
+            },
+            {
+                "question": "Choose the correct tense: They ______ lunch when I came.",
+                "options": ["have", "had", "were having", "having"],
+                "answer": "were having"
+            }
+        ]
+    },
+    "Unit 2 - Humans and the environment": {
+        "Vocabulary": [
+            {
+                "question": "Remember to turn off your ______ when they are not used.",
+                "options": ["household appliances", "energy", "carbon footprint", "litter"],
+                "answer": "householdappliances"
+            },
+            {
+                "question": "A good friend is someone you can ______ on.",
+                "options": ["depend", "play", "work", "talk"],
+                "answer": "depend"
+            }
+        ]
+    }
+}
+
+# ==============================
+# 2. Giao diện chatbot
+# ==============================
+st.set_page_config(page_title="Global Success Chatbot", page_icon="🤖")
+st.title("🤖 Chatbot luyện tập - Global Success 10")
+
+unit = st.selectbox("Chọn Unit:", list(questions.keys()))
+skill = st.selectbox("Chọn kỹ năng:", list(questions[unit].keys()))
+
+q_list = questions[unit][skill]
+
+if "index" not in st.session_state:
+    st.session_state.index = 0
+    st.session_state.score = 0
+    st.session_state.answers = []
+
+if st.session_state.index < len(q_list):
+    q = q_list[st.session_state.index]
+    st.subheader(f"Câu {st.session_state.index+1}: {q['question']}")
+    choice = st.radio("Chọn đáp án:", q["options"], key=f"q{st.session_state.index}")
+
+    if st.button("Xác nhận"):
+        correct = (choice == q["answer"])
+        if correct:
+            st.success("✅ Chính xác!")
+            st.session_state.score += 1
+        else:
+            st.error(f"❌ Sai. Đáp án đúng là: **{q['answer']}**")
+        st.session_state.answers.append((q["question"], choice, q["answer"]))
+        st.session_state.index += 1
+        st.experimental_rerun()
+else:
+    st.success("🎉 Bạn đã hoàn thành quiz!")
+    total = len(q_list)
+    score = st.session_state.score
+    st.write(f"Điểm của bạn: **{score}/{total}** ({round(score/total*100)}%)")
+
+    with st.expander("Xem lại đáp án"):
+        for i, (ques, user_ans, correct_ans) in enumerate(st.session_state.answers, 1):
+            st.write(f"**Câu {i}:** {ques}")
+            st.write(f"- Bạn chọn: {user_ans}")
+            st.write(f"- Đáp án đúng: {correct_ans}")
+            st.write("---")
+
+    if st.button("Làm lại Unit này"):
+        st.session_state.index = 0
+        st.session_state.score = 0
+        st.session_state.answers = []
+        st.experimental_rerun()
